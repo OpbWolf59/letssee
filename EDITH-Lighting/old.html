@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0608" />
+  <title>W.E.B. | Spider-Man Lighting Control</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+
+    :root {
+      color-scheme: dark;
+      --bg: #0d0608;
+      --panel: rgba(26, 8, 10, 0.92);
+      --panel2: #1a080a;
+      --line: rgba(220, 60, 60, 0.18);
+      --line2: rgba(220, 60, 60, 0.08);
+      --text: #f5e8e8;
+      --muted: #9a7a7a;
+      --red: #e8162c;
+      --red2: #c0102a;
+      --red-glow: rgba(232, 22, 44, 0.35);
+      --blue: #1a4aff;
+      --blue2: #0d2ecc;
+      --blue-glow: rgba(26, 74, 255, 0.3);
+      --web: #c8c8c8;
+      --web-dim: rgba(200, 200, 200, 0.12);
+      --gold: #f5c842;
+      --radius: 18px;
+      --font-display: 'Rajdhani', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      color: var(--text);
+      background: var(--bg);
+      font-family: var(--font-body);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Web pattern background */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 900px 500px at 10% 0%, rgba(232, 22, 44, 0.12), transparent 60%),
+        radial-gradient(ellipse 700px 400px at 90% 0%, rgba(26, 74, 255, 0.10), transparent 60%),
+        radial-gradient(ellipse 500px 300px at 50% 100%, rgba(232, 22, 44, 0.07), transparent 60%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* SVG web lines overlay */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cpath d='M100 0 L100 200 M0 100 L200 100 M0 0 L200 200 M200 0 L0 200' stroke='rgba(200,200,200,0.03)' stroke-width='0.5' fill='none'/%3E%3Ccircle cx='100' cy='100' r='40' stroke='rgba(200,200,200,0.025)' stroke-width='0.5' fill='none'/%3E%3Ccircle cx='100' cy='100' r='80' stroke='rgba(200,200,200,0.02)' stroke-width='0.5' fill='none'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.6;
+    }
+
+    button, input { font: inherit; }
+
+    .shell {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 28px 20px 48px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ─── HEADER ─── */
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 26px;
+    }
+
+    .brand { display: flex; align-items: center; gap: 14px; }
+
+    .mark {
+      width: 50px; height: 50px;
+      display: grid; place-items: center;
+      border-radius: 50%;
+      background: radial-gradient(135deg, #e8162c, #8b0010);
+      box-shadow: 0 0 0 2px rgba(232,22,44,0.3), 0 0 30px rgba(232,22,44,0.25);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Spider emblem */
+    .mark svg { width: 28px; height: 28px; }
+
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: .15em;
+      color: var(--text);
+    }
+    .brand p {
+      margin: 3px 0 0;
+      color: var(--muted);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+    }
+
+    .connection {
+      display: flex; align-items: center; gap: 9px;
+      padding: 10px 15px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      color: var(--muted);
+      background: rgba(26,8,10,0.7);
+      font-size: 12px;
+    }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #68758a; box-shadow: 0 0 0 4px rgba(104,117,138,.12); }
+    .dot.good { background: #55d69a; box-shadow: 0 0 0 4px rgba(85,214,154,.15); }
+    .dot.bad { background: var(--red); box-shadow: 0 0 0 4px var(--red-glow); }
+
+    /* ─── PANELS ─── */
+    .panel {
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      background: linear-gradient(145deg, rgba(28,8,10,0.96), rgba(16,4,6,0.96));
+      box-shadow: 0 18px 55px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,0.03);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .panel::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,22,44,0.3), transparent);
+    }
+
+    .eyebrow {
+      color: var(--red);
+      font-family: var(--font-display);
+      font-size: 11px;
+      letter-spacing: .22em;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 4vw, 38px);
+      margin: 9px 0 7px;
+      letter-spacing: -.01em;
+      font-weight: 700;
+      background: linear-gradient(135deg, #f5e8e8, #c8c8c8 60%, #e8162c);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .sub { color: var(--muted); font-size: 13px; line-height: 1.65; }
+
+    .hero { display: grid; grid-template-columns: 1.45fr .85fr; gap: 18px; margin-bottom: 18px; }
+    .hero-side { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+
+    .device-state { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .state-label { color: var(--muted); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; }
+    .state-value { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 11px;
+      font-family: var(--font-display);
+      font-weight: 600;
+      letter-spacing: .1em;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .pill.online { color: #55d69a; border-color: rgba(85,214,154,.3); background: rgba(85,214,154,.07); }
+    .pill.offline { color: var(--red); border-color: rgba(232,22,44,.3); background: rgba(232,22,44,.07); }
+
+    .metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+    .metric {
+      background: rgba(10,2,4,.5);
+      border: 1px solid var(--line2);
+      padding: 13px;
+      border-radius: 13px;
+    }
+    .metric span { display: block; color: var(--muted); font-size: 10px; letter-spacing: .1em; text-transform: uppercase; }
+    .metric strong { display: block; margin-top: 7px; font-family: var(--font-display); font-size: 19px; overflow-wrap: anywhere; }
+
+    /* ─── LAYOUT ─── */
+    .layout { display: grid; grid-template-columns: 1.15fr .85fr; gap: 18px; align-items: start; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 17px; }
+    .section-head h3 { font-family: var(--font-display); margin: 0; font-size: 16px; letter-spacing: .05em; font-weight: 600; }
+    .section-head small { color: var(--muted); font-size: 11px; }
+
+    /* ─── MODES ─── */
+    .modes { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; }
+
+    .mode {
+      min-height: 115px;
+      border: 1px solid rgba(220,60,60,0.15);
+      border-radius: 15px;
+      color: var(--text);
+      background: rgba(10,2,4,.5);
+      cursor: pointer;
+      padding: 15px 11px;
+      text-align: left;
+      transition: .2s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mode::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, transparent 60%, rgba(232,22,44,0.05));
+      pointer-events: none;
+    }
+
+    .mode:hover {
+      transform: translateY(-3px);
+      border-color: rgba(232,22,44,0.5);
+      box-shadow: 0 8px 25px rgba(232,22,44,0.12);
+    }
+
+    .mode.active {
+      border-color: rgba(232,22,44,0.7);
+      background: rgba(232,22,44,0.10);
+      box-shadow: inset 0 0 0 1px rgba(232,22,44,0.15), 0 0 28px rgba(232,22,44,0.1);
+    }
+
+    .mode.blue-mode.active {
+      border-color: rgba(26,74,255,0.7);
+      background: rgba(26,74,255,0.10);
+      box-shadow: inset 0 0 0 1px rgba(26,74,255,0.15), 0 0 28px rgba(26,74,255,0.1);
+    }
+
+    .mode.kill.active {
+      border-color: rgba(232,22,44,.9);
+      background: rgba(232,22,44,.14);
+      box-shadow: 0 0 32px rgba(232,22,44,0.2);
+    }
+
+    .mode-icon {
+      width: 32px; height: 32px;
+      border-radius: 10px;
+      display: grid; place-items: center;
+      margin-bottom: 13px;
+      font-size: 17px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid rgba(255,255,255,0.05);
+    }
+
+    .mode b {
+      display: block;
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: .08em;
+      font-weight: 600;
+    }
+    .mode small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+
+    /* ─── CONTROLS ─── */
+    .control { margin-top: 22px; }
+    .control-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 11px; }
+    .control-top label { font-size: 12px; color: #e8d0d0; letter-spacing: .05em; }
+    .value { color: var(--red); font-weight: 600; font-size: 12px; font-variant-numeric: tabular-nums; }
+
+    input[type=range] {
+      width: 100%;
+      cursor: pointer;
+      accent-color: var(--red);
+    }
+
+    .range-ends { display: flex; justify-content: space-between; color: var(--muted); font-size: 10px; margin-top: 5px; }
+
+    .toggle-row {
+      display: flex; justify-content: space-between; align-items: center; gap: 14px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line2);
+    }
+    .toggle-row:last-child { border-bottom: 0; }
+    .toggle-row b { display: block; font-size: 12px; letter-spacing: .03em; }
+    .toggle-row small { display: block; color: var(--muted); font-size: 10px; margin-top: 4px; }
+
+    .switch { position: relative; width: 43px; height: 24px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      cursor: pointer; border-radius: 30px;
+      background: #2a1015; border: 1px solid rgba(220,60,60,0.2);
+      transition: .2s;
+    }
+    .slider:before {
+      content: ""; position: absolute;
+      width: 18px; height: 18px; left: 2px; top: 2px;
+      border-radius: 50%; background: #8a6a6a; transition: .2s;
+    }
+    .switch input:checked + .slider { background: var(--red2); border-color: var(--red); }
+    .switch input:checked + .slider:before { transform: translateX(19px); background: white; }
+
+    .status-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .status-item {
+      border: 1px solid var(--line2);
+      border-radius: 12px;
+      padding: 12px;
+      background: rgba(10,2,4,.35);
+    }
+    .status-item span { display: block; color: var(--muted); font-size: 10px; margin-bottom: 6px; letter-spacing: .08em; text-transform: uppercase; }
+    .status-item strong { font-family: var(--font-display); font-size: 13px; overflow-wrap: anywhere; }
+
+    .footer {
+      text-align: center;
+      color: rgba(154,122,122,0.5);
+      font-size: 10px;
+      padding: 24px 0 0;
+      letter-spacing: .15em;
+      font-family: var(--font-display);
+      text-transform: uppercase;
+    }
+
+    /* ─── TOAST ─── */
+    .toast {
+      position: fixed; right: 20px; bottom: 100px;
+      max-width: min(380px, calc(100vw - 40px));
+      padding: 13px 16px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: #1e0810;
+      color: var(--text);
+      font-size: 12px;
+      box-shadow: 0 12px 35px rgba(0,0,0,.5);
+      opacity: 0; transform: translateY(10px);
+      pointer-events: none; transition: .22s;
+      z-index: 999;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.error { border-color: rgba(232,22,44,.5); }
+    .toast.success { border-color: rgba(85,214,154,.4); }
+
+    .disabled { opacity: .5; pointer-events: none; }
+
+    /* ─── MIC OVERLAY ─── */
+    #micBtn {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      width: 62px; height: 62px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(135deg, #e8162c, #8b0010);
+      color: white;
+      font-size: 24px;
+      cursor: pointer;
+      z-index: 1000;
+      box-shadow: 0 0 0 0 rgba(232,22,44,0.5), 0 8px 28px rgba(0,0,0,.5);
+      transition: transform .15s, box-shadow .15s;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    #micBtn:hover { transform: scale(1.07); }
+
+    #micBtn.listening {
+      animation: micPulse 1.4s ease-in-out infinite;
+      box-shadow: 0 0 0 10px rgba(232,22,44,0.15), 0 8px 28px rgba(0,0,0,.5);
+    }
+
+    @keyframes micPulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(232,22,44,0.4), 0 8px 28px rgba(0,0,0,.5); }
+      50% { box-shadow: 0 0 0 16px rgba(232,22,44,0), 0 8px 28px rgba(0,0,0,.5); }
+    }
+
+    /* ─── MIC PANEL (floating) ─── */
+    #micPanel {
+      position: fixed;
+      bottom: 104px;
+      right: 28px;
+      width: 320px;
+      background: linear-gradient(145deg, rgba(26,5,8,0.97), rgba(14,2,4,0.97));
+      border: 1px solid rgba(232,22,44,0.35);
+      border-radius: 20px;
+      padding: 20px;
+      z-index: 1000;
+      box-shadow: 0 20px 60px rgba(0,0,0,.7), 0 0 0 1px rgba(255,255,255,0.03);
+      display: none;
+      transform: translateY(10px);
+      opacity: 0;
+      transition: opacity .2s, transform .2s;
+    }
+
+    #micPanel.visible {
+      display: block;
+    }
+
+    #micPanel.shown {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mic-header {
+      display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+    }
+    .mic-title {
+      font-family: var(--font-display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: .1em;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+    .mic-close {
+      width: 28px; height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      background: transparent;
+      color: var(--muted);
+      font-size: 14px;
+      cursor: pointer;
+      display: grid; place-items: center;
+      transition: .15s;
+    }
+    .mic-close:hover { border-color: var(--red); color: var(--red); }
+
+    .mic-status-row {
+      display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+    }
+
+    .mic-indicator {
+      width: 10px; height: 10px; border-radius: 50%;
+      background: #3a2020;
+      flex-shrink: 0;
+      transition: .2s;
+    }
+    .mic-indicator.active { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .mic-indicator.processing { background: var(--gold); box-shadow: 0 0 8px var(--gold); animation: blink .6s ease-in-out infinite; }
+    @keyframes blink { 50% { opacity: 0.3; } }
+
+    .mic-status-text {
+      font-size: 12px; color: var(--muted);
+    }
+
+    .mic-transcript {
+      background: rgba(0,0,0,.35);
+      border: 1px solid var(--line2);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12px;
+      min-height: 52px;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 13px;
+      font-style: italic;
+      position: relative;
+    }
+    .mic-transcript:empty::before {
+      content: 'Say a command — "normal mode", "scan mode", "kill mode", or "set brightness to 200"…';
+      color: var(--muted);
+      font-style: italic;
+    }
+
+    .mic-result {
+      background: rgba(232,22,44,0.08);
+      border: 1px solid rgba(232,22,44,0.2);
+      border-radius: 11px;
+      padding: 11px 13px;
+      font-size: 12px;
+      display: none;
+      line-height: 1.6;
+    }
+    .mic-result.show { display: block; }
+    .mic-result strong { color: var(--red); font-family: var(--font-display); letter-spacing: .05em; }
+
+    .groq-key-row {
+      margin-top: 14px;
+      border-top: 1px solid var(--line2);
+      padding-top: 13px;
+    }
+    .groq-key-row label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: .12em;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .groq-key-row input {
+      width: 100%;
+      background: rgba(0,0,0,.35);
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    .groq-key-row input:focus { border-color: rgba(232,22,44,0.5); }
+    .groq-key-row small { display: block; margin-top: 5px; color: rgba(154,122,122,0.6); font-size: 10px; }
+
+    .mic-controls {
+      display: flex; gap: 8px; margin-top: 13px;
+    }
+    .mic-btn-primary {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--red), var(--red2));
+      color: white;
+      font-family: var(--font-display);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .mic-btn-primary:hover { opacity: 0.85; }
+    .mic-btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .mic-btn-sec {
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 12px;
+      cursor: pointer;
+      transition: .15s;
+    }
+    .mic-btn-sec:hover { border-color: var(--red); color: var(--red); }
+
+    .api-badge {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 10px; color: var(--muted); margin-top: 10px;
+    }
+    .api-badge .dot-sm { width: 5px; height: 5px; border-radius: 50%; background: var(--muted); }
+    .api-badge .dot-sm.groq { background: #22c55e; }
+    .api-badge .dot-sm.browser { background: var(--blue); }
+
+    @media(max-width:800px) { .hero, .layout { grid-template-columns: 1fr; } }
+    @media(max-width:520px) {
+      .shell { padding: 18px 13px 34px; }
+      header { align-items: flex-start; }
+      .connection { padding: 8px 10px; font-size: 10px; }
+      .panel { padding: 17px; border-radius: 15px; }
+      .modes { gap: 7px; }
+      .mode { min-height: 104px; padding: 11px 8px; }
+      .mode b { font-size: 11px; }
+      .metrics { gap: 7px; }
+      .metric { padding: 10px 8px; }
+      .metric strong { font-size: 15px; }
+      #micPanel { width: calc(100vw - 32px); right: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div class="brand">
+        <div class="mark">
+          <!-- Spider emblem -->
+          <svg viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M14 4 L16 10 L22 8 L18 13 L24 15 L18 16 L20 22 L14 18 L8 22 L10 16 L4 15 L10 13 L6 8 L12 10 Z" fill="white" opacity="0.9"/>
+            <ellipse cx="14" cy="14" rx="3" ry="4" fill="white"/>
+          </svg>
+        </div>
+        <div>
+          <h1>W.E.B.</h1>
+          <p>Spider-Man Lighting System // Remote Control</p>
+        </div>
+      </div>
+      <div class="connection">
+        <span class="dot" id="firebaseDot"></span>
+        <span id="firebaseLabel">Connecting to Firebase…</span>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div class="panel">
+        <div class="eyebrow">Environmental Control Interface</div>
+        <h2>Lighting control.</h2>
+        <p class="sub">Control your W.E.B. lighting hardware remotely. Voice-activated commands are parsed by Groq AI and transmitted to your ESP32 via Firebase.</p>
+      </div>
+      <div class="panel hero-side">
+        <div class="device-state">
+          <div>
+            <div class="state-label">ESP32 Device</div>
+            <div class="state-value" id="deviceState">Checking…</div>
+          </div>
+          <span class="pill" id="devicePill">WAITING</span>
+        </div>
+        <div class="metrics">
+          <div class="metric"><span>Active mode</span><strong id="metricMode">—</strong></div>
+          <div class="metric"><span>Brightness</span><strong id="metricBrightness">—</strong></div>
+          <div class="metric"><span>Device IP</span><strong id="metricIP">—</strong></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="layout">
+      <div class="panel">
+        <div class="section-head">
+          <h3>Lighting Modes</h3>
+          <small>Tap to transmit command</small>
+        </div>
+        <div class="modes">
+          <button class="mode active" data-mode="NORMAL">
+            <span class="mode-icon">☼</span>
+            <b>NORMAL</b>
+            <small>Pure white · default</small>
+          </button>
+          <button class="mode blue-mode" data-mode="SCAN">
+            <span class="mode-icon">⌁</span>
+            <b>SCAN</b>
+            <small>Blue / cyan · sweep</small>
+          </button>
+          <button class="mode kill" data-mode="KILL">
+            <span class="mode-icon">ϟ</span>
+            <b>INSTANT KILL</b>
+            <small>Red · emergency</small>
+          </button>
+        </div>
+
+        <div class="control">
+          <div class="control-top">
+            <label for="brightness">Brightness</label>
+            <output class="value" id="brightnessValue">150 / 255</output>
+          </div>
+          <input id="brightness" type="range" min="1" max="255" value="150" />
+          <div class="range-ends"><span>1</span><span>255</span></div>
+        </div>
+      </div>
+
+      <div style="display:grid;gap:18px">
+        <div class="panel">
+          <div class="section-head"><h3>Device Telemetry</h3><small>Live from Realtime Database</small></div>
+          <div class="status-grid">
+            <div class="status-item"><span>Reported mode</span><strong id="reportedMode">—</strong></div>
+            <div class="status-item"><span>Brightness</span><strong id="reportedBrightness">—</strong></div>
+            <div class="status-item"><span>ESP32 IP</span><strong id="reportedIP">—</strong></div>
+            <div class="status-item"><span>Last update</span><strong id="reportedSeen">—</strong></div>
+            <div class="status-item"><span>Firebase auth</span><strong id="authState">Signing in…</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="footer">W.E.B. Lighting System // Firebase Realtime Database // Spider-Man Edition</div>
+  </main>
+
+  <!-- Toast notification -->
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- Floating mic button -->
+  <button id="micBtn" title="Voice command" aria-label="Voice command">🎙️</button>
+
+  <!-- Mic panel -->
+  <div id="micPanel" role="dialog" aria-label="Voice command panel">
+    <div class="mic-header">
+      <span class="mic-title">🕷 Voice Command</span>
+      <button class="mic-close" id="micClose" aria-label="Close">✕</button>
+    </div>
+
+    <div class="mic-status-row">
+      <div class="mic-indicator" id="micIndicator"></div>
+      <span class="mic-status-text" id="micStatusText">Ready — tap Start to listen</span>
+    </div>
+
+    <div class="mic-transcript" id="micTranscript"></div>
+
+    <div class="mic-result" id="micResult">
+      <strong id="micResultMode"></strong>
+      <span id="micResultDesc"></span>
+    </div>
+
+    <div class="mic-controls">
+      <button class="mic-btn-primary" id="micStartBtn">▶ Start Listening</button>
+      <button class="mic-btn-sec" id="micClearBtn">Clear</button>
+    </div>
+
+    <div class="groq-key-row">
+      <label for="groqKey">Groq API Key (optional — for AI parsing)</label>
+      <input type="password" id="groqKey" placeholder="gsk_..." autocomplete="off" />
+      <small>Without a key, local rule-based parsing is used. <a href="https://console.groq.com" target="_blank" style="color:var(--muted)">Get a free key →</a></small>
+    </div>
+
+    <div style="margin-top:10px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+      <div class="api-badge">
+        <span class="dot-sm browser"></span>
+        Web Speech API
+      </div>
+      <div class="api-badge" id="groqBadge">
+        <span class="dot-sm" id="groqDot"></span>
+        <span id="groqBadgeLabel">Groq: no key</span>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getDatabase, ref, onValue, update } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAyREYJJ97yJcBwrTTAe-OKxPNJXCIEces",
+      authDomain: "esp32-chatgpt-voice-terminal.firebaseapp.com",
+      databaseURL: "https://esp32-chatgpt-voice-terminal-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "esp32-chatgpt-voice-terminal",
+      storageBucket: "esp32-chatgpt-voice-terminal.firebasestorage.app",
+      messagingSenderId: "769414360932",
+      appId: "1:769414360932:web:94ef1cd91d3157d4d25471",
+      measurementId: "G-PQ3V0NEKML"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const commandsRef = ref(db, "edith/lighting/commands");
+    const statusRef = ref(db, "edith/lighting/status");
+
+    const $ = (id) => document.getElementById(id);
+    let authenticated = false;
+    let toastTimer;
+
+    /* ───── TOAST ───── */
+    function toast(message, type = '') {
+      const el = $("toast");
+      el.textContent = message;
+      el.className = 'toast show' + (type ? ' ' + type : '');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
+
+    /* ───── FIREBASE STATE ───── */
+    function setFirebaseState(connected, message) {
+      $("firebaseDot").className = "dot " + (connected ? "good" : "bad");
+      $("firebaseLabel").textContent = message;
+    }
+
+    /* ───── SEND COMMAND ───── */
+    async function sendCommand(key, value) {
+      if (!authenticated) { toast("Waiting for Firebase authentication.", 'error'); return; }
+      try {
+        await update(commandsRef, { [key]: value });
+        toast(`${key} → ${value}`, 'success');
+      } catch (err) {
+        console.error("Firebase command error:", err);
+        toast(`Could not update ${key}: ${err.message}`, 'error');
+      }
+    }
+
+    /* ───── MODE UI ───── */
+    function setModeUI(mode) {
+      document.querySelectorAll(".mode").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.mode === mode);
+      });
+      $("metricMode").textContent = mode || "—";
+    }
+
+    document.querySelectorAll(".mode").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setModeUI(btn.dataset.mode);
+        sendCommand("mode", btn.dataset.mode);
+      });
+    });
+
+    /* ───── BRIGHTNESS ───── */
+    function bindRange(id, key, outputId, suffix = "") {
+      const input = $(id);
+      const output = $(outputId);
+      input.addEventListener("input", () => { output.textContent = input.value + suffix; });
+      input.addEventListener("change", () => { sendCommand(key, Number(input.value)); });
+    }
+    bindRange("brightness", "brightness", "brightnessValue", " / 255");
+
+    /* ───── FIREBASE LISTENERS ───── */
+    onValue(commandsRef, snapshot => {
+      const data = snapshot.val();
+      if (!data) return;
+      if (data.mode) setModeUI(data.mode);
+      if (Number.isFinite(data.brightness)) {
+        $("brightness").value = data.brightness;
+        $("brightnessValue").textContent = `${data.brightness} / 255`;
+        $("metricBrightness").textContent = data.brightness;
+      }
+    }, err => { console.error("Commands listener:", err); toast("Cannot read lighting commands: " + err.message, 'error'); });
+
+    onValue(statusRef, snapshot => {
+      const data = snapshot.val();
+      if (!data) {
+        $("deviceState").textContent = "No status yet";
+        $("devicePill").textContent = "WAITING";
+        $("devicePill").className = "pill";
+        return;
+      }
+      const isOnline = data.online === true;
+      $("deviceState").textContent = isOnline ? "Device online" : "Device offline";
+      $("devicePill").textContent = isOnline ? "ONLINE" : "OFFLINE";
+      $("devicePill").className = "pill " + (isOnline ? "online" : "offline");
+      $("reportedMode").textContent = data.mode ?? "—";
+      $("reportedBrightness").textContent = data.brightness ?? "—";
+      $("reportedIP").textContent = data.ip ?? "—";
+      $("metricIP").textContent = data.ip ?? "—";
+      if (data.lastSeen && Number(data.lastSeen) > 0) {
+        $("reportedSeen").textContent = new Date(Number(data.lastSeen) * 1000).toLocaleTimeString();
+      } else {
+        $("reportedSeen").textContent = "Waiting for NTP";
+      }
+    }, err => { console.error("Status listener:", err); toast("Cannot read ESP32 status: " + err.message, 'error'); });
+
+    onAuthStateChanged(auth, user => {
+      authenticated = !!user;
+      $("authState").textContent = user ? "Anonymous / signed in" : "Not signed in";
+      if (user) setFirebaseState(true, "Firebase connected");
+    });
+
+    setFirebaseState(false, "Signing in…");
+    signInAnonymously(auth).then(() => {
+      setFirebaseState(true, "Firebase connected");
+    }).catch(err => {
+      console.error("Firebase auth failed:", err);
+      setFirebaseState(false, "Authentication failed");
+      $("authState").textContent = "Sign-in failed";
+      toast("Firebase sign-in failed: " + err.message, 'error');
+    });
+
+    /* ═══════════════════════════════════════════════
+       VOICE COMMAND SYSTEM
+    ═══════════════════════════════════════════════ */
+
+    const MODES = { NORMAL: 'NORMAL', SCAN: 'SCAN', KILL: 'KILL' };
+
+    /* ── Groq key badge updater ── */
+    function updateGroqBadge() {
+      const key = $("groqKey").value.trim();
+      const dot = $("groqDot");
+      const label = $("groqBadgeLabel");
+      if (key.startsWith('gsk_') && key.length > 10) {
+        dot.className = 'dot-sm groq';
+        label.textContent = 'Groq: active';
+      } else {
+        dot.className = 'dot-sm';
+        label.textContent = 'Groq: no key';
+      }
+    }
+    $("groqKey").addEventListener("input", updateGroqBadge);
+
+    /* ── Local rule-based parser (fallback) ── */
+    function localParse(text) {
+      const t = text.toLowerCase();
+      let mode = null, brightness = null;
+
+      if (/\b(normal|white|default|standard|on)\b/.test(t)) mode = 'NORMAL';
+      else if (/\b(scan|blue|cyan|sweep)\b/.test(t)) mode = 'SCAN';
+      else if (/\b(kill|red|off|emergency|danger|stop)\b/.test(t)) mode = 'KILL';
+
+      const bMatch = t.match(/brightness\s+(?:to\s+)?(\d{1,3})|set\s+(?:it\s+)?to\s+(\d{1,3})|(\d{1,3})\s+brightness/);
+      if (bMatch) {
+        const val = Number(bMatch[1] || bMatch[2] || bMatch[3]);
+        if (val >= 1 && val <= 255) brightness = val;
+      }
+
+      const pctMatch = t.match(/(\d{1,3})\s*%/);
+      if (pctMatch) {
+        brightness = Math.round(Number(pctMatch[1]) / 100 * 255);
+      }
+
+      if (!mode && !brightness) return null;
+      return { mode, brightness, source: 'local' };
+    }
+
+    /* ── Groq AI parser ── */
+    async function groqParse(text, apiKey) {
+      const systemPrompt = `You are a voice command parser for a smart lighting system called W.E.B. (Spider-Man themed).
+Modes available: NORMAL (white light), SCAN (blue/cyan scanning effect), KILL (red emergency mode).
+Parse the user's spoken text and return ONLY a JSON object with these optional fields:
+- mode: "NORMAL" | "SCAN" | "KILL" (omit if not mentioned)
+- brightness: number 1-255 (omit if not mentioned; convert percentages)
+- confidence: "high" | "medium" | "low"
+Return ONLY valid JSON, nothing else. Example: {"mode":"SCAN","brightness":200,"confidence":"high"}`;
+
+      const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${apiKey}`
+        },
+        body: JSON.stringify({
+          model: 'llama-3.3-70b-versatile',
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: text }
+          ],
+          max_tokens: 100,
+          temperature: 0.1
+        })
+      });
+
+      if (!response.ok) throw new Error(`Groq API error: ${response.status}`);
+      const data = await response.json();
+      const raw = data.choices?.[0]?.message?.content?.trim() || '{}';
+      const parsed = JSON.parse(raw.replace(/```json|```/g, '').trim());
+      parsed.source = 'groq';
+      return parsed;
+    }
+
+    /* ── Apply parsed command ── */
+    async function applyCommand(parsed) {
+      if (!parsed || (!parsed.mode && parsed.brightness == null)) {
+        return 'No lighting command detected.';
+      }
+
+      const actions = [];
+      if (parsed.mode) {
+        setModeUI(parsed.mode);
+        await sendCommand('mode', parsed.mode);
+        actions.push(`Mode → ${parsed.mode}`);
+      }
+      if (parsed.brightness != null) {
+        const b = Math.max(1, Math.min(255, parsed.brightness));
+        $("brightness").value = b;
+        $("brightnessValue").textContent = `${b} / 255`;
+        await sendCommand('brightness', b);
+        actions.push(`Brightness → ${b}`);
+      }
+
+      return actions.join(' · ');
+    }
+
+    /* ── Mic panel state machine ── */
+    let recognition = null;
+    let isListening = false;
+    let panelOpen = false;
+
+    function setMicStatus(state, text) {
+      const ind = $("micIndicator");
+      ind.className = 'mic-indicator' + (state === 'active' ? ' active' : state === 'processing' ? ' processing' : '');
+      $("micStatusText").textContent = text;
+    }
+
+    function openPanel() {
+      const panel = $("micPanel");
+      panel.classList.add('visible');
+      requestAnimationFrame(() => panel.classList.add('shown'));
+      panelOpen = true;
+    }
+
+    function closePanel() {
+      const panel = $("micPanel");
+      panel.classList.remove('shown');
+      setTimeout(() => panel.classList.remove('visible'), 200);
+      panelOpen = false;
+      stopListening();
+    }
+
+    $("micBtn").addEventListener("click", () => {
+      if (!panelOpen) openPanel(); else closePanel();
+    });
+
+    $("micClose").addEventListener("click", closePanel);
+
+    /* ── Web Speech API ── */
+    function startListening() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        toast("Web Speech API not supported in this browser. Try Chrome or Edge.", 'error');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'en-US';
+      recognition.interimResults = true;
+      recognition.maxAlternatives = 1;
+      recognition.continuous = false;
+
+      isListening = true;
+      $("micBtn").classList.add('listening');
+      $("micStartBtn").textContent = '⏹ Stop';
+      setMicStatus('active', 'Listening… speak your command');
+      $("micResult").classList.remove('show');
+
+      recognition.addEventListener('result', (e) => {
+        let interim = '', final = '';
+        for (const result of e.results) {
+          if (result.isFinal) final += result[0].transcript;
+          else interim += result[0].transcript;
+        }
+        $("micTranscript").textContent = final || interim;
+      });
+
+      recognition.addEventListener('end', async () => {
+        isListening = false;
+        $("micBtn").classList.remove('listening');
+        $("micStartBtn").textContent = '▶ Start Listening';
+
+        const transcript = $("micTranscript").textContent.trim();
+        if (!transcript) {
+          setMicStatus('', 'Nothing heard — try again');
+          return;
+        }
+
+        setMicStatus('processing', 'Parsing command…');
+
+        try {
+          const apiKey = $("groqKey").value.trim();
+          let parsed;
+
+          if (apiKey.startsWith('gsk_') && apiKey.length > 10) {
+            parsed = await groqParse(transcript, apiKey);
+          } else {
+            parsed = localParse(transcript);
+          }
+
+          const resultText = await applyCommand(parsed);
+          const src = parsed?.source === 'groq' ? '🤖 Groq AI' : '🔵 Local parser';
+
+          $("micResultMode").textContent = resultText || 'No command found';
+          $("micResultDesc").textContent = ` · via ${src}`;
+          $("micResult").classList.add('show');
+
+          if (resultText && resultText !== 'No lighting command detected.') {
+            setMicStatus('', 'Command executed ✓');
+            toast(`🕷 ${resultText}`, 'success');
+          } else {
+            setMicStatus('', 'No command recognized — try again');
+          }
+        } catch (err) {
+          console.error('Voice parse error:', err);
+          // Fallback to local
+          const parsed = localParse($("micTranscript").textContent);
+          if (parsed) {
+            const resultText = await applyCommand(parsed);
+            $("micResultMode").textContent = resultText;
+            $("micResultDesc").textContent = ' · via local parser (Groq failed)';
+            $("micResult").classList.add('show');
+            setMicStatus('', 'Command executed (local fallback)');
+          } else {
+            setMicStatus('', `Parse error: ${err.message}`);
+          }
+        }
+      });
+
+      recognition.addEventListener('error', (e) => {
+        isListening = false;
+        $("micBtn").classList.remove('listening');
+        $("micStartBtn").textContent = '▶ Start Listening';
+        const msgs = {
+          'no-speech': 'No speech detected — try again',
+          'audio-capture': 'Microphone not found',
+          'not-allowed': 'Microphone permission denied',
+          'network': 'Network error during recognition'
+        };
+        setMicStatus('', msgs[e.error] || `Error: ${e.error}`);
+      });
+
+      recognition.start();
+    }
+
+    function stopListening() {
+      if (recognition && isListening) {
+        recognition.stop();
+        isListening = false;
+        $("micBtn").classList.remove('listening');
+        $("micStartBtn").textContent = '▶ Start Listening';
+        setMicStatus('', 'Stopped');
+      }
+    }
+
+    $("micStartBtn").addEventListener("click", () => {
+      if (isListening) stopListening();
+      else startListening();
+    });
+
+    $("micClearBtn").addEventListener("click", () => {
+      $("micTranscript").textContent = '';
+      $("micResult").classList.remove('show');
+      setMicStatus('', 'Ready — tap Start to listen');
+    });
+
+    // Load saved Groq key
+    const savedKey = sessionStorage.getItem('groq_key');
+    if (savedKey) { $("groqKey").value = savedKey; updateGroqBadge(); }
+    $("groqKey").addEventListener("change", () => {
+      sessionStorage.setItem('groq_key', $("groqKey").value);
+      updateGroqBadge();
+    });
+
+  </script>
+</body>
+</html>
