@@ -1,0 +1,271 @@
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-height: 100vh;
+    background: #080b12;
+    color: #ffffff;
+    font-family: Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    padding: 25px 16px;
+}
+
+.dashboard {
+    width: 100%;
+    max-width: 520px;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0 40px;
+}
+
+.brand {
+    font-size: 16px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+.brand span {
+    color: #20cfff;
+}
+
+.connection {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #8794a8;
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+#connectionDot {
+    width: 8px;
+    height: 8px;
+    background: #eab308;
+    border-radius: 50%;
+}
+
+#connectionDot.connected {
+    background: #22c55e;
+    box-shadow: 0 0 10px #22c55e;
+}
+
+#connectionDot.disconnected {
+    background: #ef4444;
+}
+
+.hero {
+    padding: 10px 0 35px;
+}
+
+.eyebrow {
+    color: #718098;
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+}
+
+h1 {
+    font-size: clamp(50px, 12vw, 72px);
+    line-height: .95;
+    letter-spacing: -4px;
+}
+
+.subtitle {
+    color: #8995a9;
+    font-size: 13px;
+    margin-top: 18px;
+}
+
+.power-section {
+    background: #111824;
+    border: 1px solid #263449;
+    border-radius: 16px;
+    padding: 23px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 38px;
+}
+
+.power-section h2 {
+    font-size: 19px;
+}
+
+.small-text {
+    color: #24c9ff;
+    font-size: 10px;
+    letter-spacing: 1px;
+    margin-top: 9px;
+}
+
+.power-button {
+    width: 65px;
+    height: 65px;
+    border-radius: 50%;
+    border: 1px solid #46546a;
+    background: #1a2738;
+    color: #8290a5;
+    font-size: 34px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.power-button.on {
+    color: #20cfff;
+    border-color: #20cfff;
+    box-shadow: 0 0 22px #20cfff30;
+}
+
+.power-button:active,
+.mode-card:active {
+    transform: scale(.97);
+}
+
+.section-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-heading span {
+    font-size: 10px;
+    color: #718098;
+    letter-spacing: 1px;
+}
+
+.modes-section {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.mode-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+    padding: 21px;
+    background: #111824;
+    border: 1px solid #263449;
+    border-radius: 13px;
+    color: white;
+    text-align: left;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.mode-card.active {
+    background: #122332;
+    border-color: #20cfff;
+}
+
+.mode-icon {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.white-icon {
+    background: #ffffff;
+    box-shadow: 0 0 12px #ffffff;
+}
+
+.blue-icon {
+    background: #168bff;
+    box-shadow: 0 0 12px #168bff;
+}
+
+.red-icon {
+    background: #a80016;
+    box-shadow: 0 0 12px #a80016;
+}
+
+.mode-info {
+    flex: 1;
+}
+
+.mode-info strong {
+    display: block;
+    font-size: 13px;
+    letter-spacing: 1px;
+}
+
+.mode-info small {
+    display: block;
+    margin-top: 6px;
+    color: #8995a9;
+    font-size: 11px;
+}
+
+.arrow {
+    font-size: 25px;
+    color: #64748b;
+}
+
+.system-info {
+    margin-top: 35px;
+    padding: 20px;
+    background: #0e1520;
+    border: 1px solid #263449;
+    border-radius: 12px;
+    display: grid;
+    gap: 18px;
+}
+
+.system-info div {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.info-label {
+    font-size: 10px;
+    color: #718098;
+    letter-spacing: 1px;
+}
+
+.system-info strong {
+    font-size: 10px;
+    letter-spacing: 1px;
+}
+
+footer {
+    display: flex;
+    justify-content: space-between;
+    color: #59677c;
+    font-size: 9px;
+    letter-spacing: 1px;
+    margin-top: 35px;
+    padding-bottom: 25px;
+}
+
+#toast {
+    position: fixed;
+    bottom: 25px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #17283b;
+    color: white;
+    border: 1px solid #20cfff50;
+    border-radius: 8px;
+    padding: 13px 20px;
+    font-size: 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: .2s;
+}
+
+#toast.show {
+    opacity: 1;
+}
